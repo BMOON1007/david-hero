@@ -1,0 +1,75 @@
+/* MotionBackground — host container + edge fades for the vanilla three.js
+   hero scene. Layout/positioning contract matches the old VortexBackground
+   module CSS so Hero.tsx and the surrounding section don't shift. */
+
+.bg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100vw;
+	height: 100svh;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+	/* Match the page background so the edge fades land on the same colour
+	   the rest of the site uses — no seam between the canvas area and the
+	   sections below. */
+	background: var(--bg-body);
+}
+
+.canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* ── Fade overlays ───────────────────────────────────────────────────── */
+
+.fade {
+	position: absolute;
+	pointer-events: none;
+}
+
+/* Bottom fade — eases the scene into the body background so characters
+   don't get clipped by a hard edge above the LogoPhysics section. */
+.fadeBottom {
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 55%;
+	background: linear-gradient(
+		to bottom,
+		rgba(1, 3, 20, 0) 0%,
+		rgba(1, 3, 20, 0.18) 35%,
+		rgba(1, 3, 20, 0.55) 70%,
+		var(--bg-body) 100%
+	);
+}
+
+/* Side fades — soften the hard vertical edges of the canvas on wide
+   screens so the floating characters don't read as inside a rectangle. */
+.fadeLeft {
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 18%;
+	background: linear-gradient(
+		to right,
+		var(--bg-body) 0%,
+		rgba(1, 3, 20, 0.35) 45%,
+		rgba(1, 3, 20, 0) 100%
+	);
+}
+
+.fadeRight {
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: 18%;
+	background: linear-gradient(
+		to left,
+		var(--bg-body) 0%,
+		rgba(1, 3, 20, 0.5) 45%,
+		rgba(1, 3, 20, 0) 100%
+	);
+}

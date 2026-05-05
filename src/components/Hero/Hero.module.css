@@ -1,0 +1,423 @@
+/* ─── Hero Section (evervault-level) ─────────────────────────────────────── */
+
+.hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 100svh;
+	/* Top padding stays at 2xl for the announcement bar to clear the
+	   nav, but bottom padding drops to space-s so the CTA row hugs the
+	   bottom of the viewport — the user wanted the buttons pushed
+	   further down to clear the PAGE label rendered in the 3D canvas. */
+	padding: var(--space-2xl) var(--gutter) var(--space-s);
+	text-align: center;
+	overflow: hidden;
+}
+
+.content {
+	position: relative;
+	z-index: 2;
+	/* Three-row grid: announcement (top, sized to content) | middleGroup
+	   (fills the slack — owns the ring centre) | actions (bottom, sized
+	   to content). Section 0 keeps the middle row empty (title/subtitle
+	   are at opacity 0); section 1's scrub fades them in over the ring. */
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	justify-items: center;
+	align-items: center;
+	gap: var(--space-s);
+	max-width: 800px;
+	width: 100%;
+	/* Stretch to fill the .hero flex column instead of repeating its
+	   min-height: 100svh. The previous setup pushed the actions row off-
+	   screen by 2× var(--space-2xl) (the .hero padding) because both
+	   containers were claiming a full viewport height. flex: 1 + min-
+	   height: 0 lets .content occupy exactly .hero's content area, so
+	   the bottom-row CTAs always land inside the viewport. */
+	flex: 1 1 auto;
+	min-height: 0;
+	padding-top: var(--space-l);
+	/* Pull the CTA row to the very bottom of the .content grid (the
+	   3rd "auto" row sits at the bottom of the 1fr middle row). Was
+	   var(--space-l) which left ~30px below the buttons — now the
+	   buttons land within space-3xs of the .hero's bottom padding so
+	   the PAGE label rendered in the 3D scene above them has clear air. */
+	padding-bottom: var(--space-3xs);
+}
+
+/* Title + subtitle wrapper. Section 1 split layout: the Motion ring is
+   anchored on the LEFT half of the viewport (3D scene centred at world
+   x = -4.5) and the headline + description live on the RIGHT half via
+   absolute positioning. The .content grid still has its 3 rows
+   (announcement / 1fr / actions) but this column is taken out of grid
+   flow so the actions row stays centred at the bottom. Hidden in
+   section 0 via opacity (Hero.tsx onUpdate keeps it at 0 until scroll
+   progress 0.32). */
+.middleGroup {
+	position: absolute;
+	/* Right padding tightened 5% → 4% so the headline column hugs the
+	   right edge of the viewport. Combined with RING_CENTER pushed
+	   further left in MotionBackground (-7 → -7.5 / radius 4.3), the
+	   visible gutter between the ring's rightmost glyph (~42% of
+	   viewport) and the headline's left edge (~50% of viewport) lands
+	   at ≈ 8% — the deliberate editorial split the user asked for. */
+	right: -13%;
+	top: 50%;
+	transform: translateY(-50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-s);
+	/* Width opened to 46% / max 500px so the headline reads as 2 lines
+	   on standard 1024px+ desktops and the description as 3-4. The
+	   ring being pushed further left bought us the room — keeping
+	   width tight here would waste the new gutter. */
+	width: clamp(320px, 60%, 600px);
+	z-index: 2;
+	pointer-events: none;
+	will-change: transform, opacity;
+}
+
+/* CTA wrapper — explicit grid-row pins it to the bottom of the .content
+   grid even when .middleGroup is absolute (and therefore not consuming
+   a row). Without this, auto-flow places the actionsWrap at row 2 and
+   the buttons get pulled up to viewport middle. */
+.actionsWrap {
+	grid-row: 3;
+	justify-self: center;
+	/* Lifted 20px off the viewport bottom so the CTA row has visible
+	   air beneath the "Start animating" / "See it in action" pair
+	   instead of hugging the edge of the .hero padding. */
+	margin-bottom: 40px;
+}
+
+/* Section-1 typography — bumped one notch larger now that the column
+   has more horizontal room. Heading reads with editorial weight
+   matching PAGE on the left; body comfortably wraps to 3-4 lines. */
+.middleGroup .title {
+	font-size: clamp(1.75rem, 3.0vw, 2.4rem);
+	line-height: 1.12;
+	letter-spacing: -0.015em;
+}
+
+.middleGroup .subtitle {
+	font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+	line-height: 1.55;
+	max-width: 480px;
+}
+
+/* Mobile / narrow viewports — the split layout collapses to a centred
+   stack since there isn't enough horizontal room for ring + column.
+   Ring still renders on the left in 3D space but the camera / scene
+   are designed for desktop reading; on mobile the title sits over the
+   ring centre and the user reads them as a single composition. */
+@media (max-width: 900px) {
+	.middleGroup {
+		position: relative;
+		top: auto;
+		right: auto;
+		transform: none;
+		width: 100%;
+		max-width: 460px;
+		margin: 0 auto;
+	}
+}
+
+/* ── Announcement bar ────────────────────────────────────────────────────── */
+
+/* Wrapper — owns the SVG backdrop-filter. The scroll-exit animates opacity
+   on THIS element. `backdrop-filter` + `opacity` on the SAME element is fine;
+   only ANCESTOR opacity creates a new backdrop root that breaks it. */
+.announcementWrap {
+	position: relative;
+	display: inline-flex;
+	border-radius: var(--radius-pill);
+	overflow: hidden;
+	backdrop-filter: url(#announcement-glass);
+	-webkit-backdrop-filter: url(#announcement-glass);
+	/* Pin to the top row of the .content grid. With .middleGroup
+	   absolutely positioned (out of flow), grid auto-flow was placing
+	   the announcement at row 1 and the CTAs at row 2 — leaving the 3rd
+	   "auto" row empty and pulling the buttons up to viewport middle.
+	   Explicit grid-row keeps every flow item in the right band. */
+	grid-row: 1;
+	justify-self: center;
+}
+
+/* Liquid glass overlay — tint + inset glow + edge depth, matching Nav .pillGlass */
+.announcementGlass {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	z-index: 0;
+
+	/* Glass tint */
+	background: rgba(255, 255, 255, 0.04);
+
+	/* Apple-style inset border glow */
+	box-shadow:
+		inset 0 0.5px 0 0 rgba(255, 255, 255, 0.18),
+		inset 0 -0.5px 0 0 rgba(0, 0, 0, 0.12),
+		inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+/* Edge depth — bright specular top, subtle shadow bottom */
+.announcementGlass::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, 0.1) 0%,
+		rgba(255, 255, 255, 0.02) 20%,
+		transparent 45%,
+		transparent 75%,
+		rgba(0, 0, 0, 0.05) 100%
+	);
+}
+
+.announcement {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+	padding: var(--space-3xs) var(--space-s) var(--space-3xs) var(--space-3xs);
+	border-radius: var(--radius-pill);
+	border: 1px solid var(--border-subtle);
+	background: rgba(255, 255, 255, 0.03);
+	font-size: var(--text-s);
+	color: var(--text-muted);
+	transition: all 0.25s ease;
+	overflow: hidden;
+	z-index: 1;
+	/* FOUC prevention — hides server-rendered content until the Motion SDK
+	   useEffect hydrates and applies its own from-state inline styles.
+	   The SDK's renderAtTime(0) sets matching opacity:0 inline, so no conflict. */
+	opacity: 0;
+}
+
+.announcement:hover {
+	border-color: var(--border-hover);
+	background: rgba(255, 255, 255, 0.06);
+	color: var(--text-body);
+}
+
+/* Ensure text content sits above the glass layer */
+.announcement > *:not(.announcementGlass) {
+	position: relative;
+	z-index: 1;
+}
+
+.announcementArrow {
+	display: flex;
+	opacity: 0.5;
+	transition:
+		opacity 0.2s ease,
+		transform 0.2s ease;
+}
+
+.announcement:hover .announcementArrow {
+	opacity: 1;
+	transform: translateX(2px);
+}
+
+/* ── Title — typography from global .section-title + h1; FOUC only ──────── */
+
+.title {
+	/* FOUC prevention — before JS hydrates, the h1 is unsplit and fully visible.
+	   The SDK overrides this with inline opacity:1 when it builds the split
+	   animation (Timeline._addBuilder split parent override), so words are
+	   revealed through the mask animation, not this CSS rule. */
+	opacity: 0;
+}
+
+.titleLine {
+	display: block;
+}
+
+/* ── Subtitle — animation only; typography from global .subtitle ─────────── */
+
+.subtitle {
+	/* FOUC prevention — matches SDK from: { opacity: 0 } */
+	opacity: 0;
+}
+
+/* ── Actions ─────────────────────────────────────────────────────────────── */
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
+	/* CTA row lives in the bottom (auto-sized) row of the .content grid,
+	   so no flex margin trickery is needed any more. The .content padding
+	   bottom keeps the row off the very edge of the viewport. */
+	/* FOUC prevention — matches SDK from: { opacity: 0 } */
+	opacity: 0;
+}
+
+/* ── CTA arrow animation — visual handled by global .btn-primary ─────────── */
+
+/* `.ctaBtn` is a local hook used by `.ctaBtn:hover .ctaArrow` below, so we
+   don't add anything to the bare class itself. */
+
+.ctaArrow {
+	transition: transform 0.2s ease;
+	font-size: var(--text-l);
+}
+
+.ctaBtn:hover .ctaArrow {
+	transform: translateX(3px);
+}
+
+/* ── Video Showcase ──────────────────────────────────────────────────────── */
+
+/* Anchor — overlays the entire hero section so the video showcase can be
+   flex-centered within the pinned viewport. Pointer-events are pass-through
+   (so the text/CTAs remain clickable at scroll progress 0) and re-enabled on
+   the videoShowcase child once it fades in. */
+.videoShowcaseAnchor {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 100svh;
+	display: grid;
+	grid-template-rows: 1fr auto 1fr;
+	grid-template-columns: 1fr;
+	justify-items: center;
+	align-items: center;
+	z-index: 3;
+	pointer-events: none;
+	padding: 0 var(--gutter);
+}
+
+.videoShowcase {
+	grid-row: 2;
+	position: relative;
+	width: 100%;
+	max-width: 720px;
+	perspective: 1200px;
+	/* Start non-interactive — opacity: 0 elements still receive pointer
+	   events, which would shadow the CTAs sitting behind the card at scroll
+	   progress 0. The pinned timeline's onUpdate flips this back to `auto`
+	   once the video has faded in. */
+	pointer-events: none;
+	/* Hidden from paint 1 — avoids a flash of the full-size video card
+	   before Hero.tsx hydrates and the Motion SDK timeline takes over. The
+	   timeline's `from: { opacity: 0 }` keeps the card hidden until scroll
+	   progress crosses 0.6, at which point it fades + rises into view. */
+	opacity: 0;
+}
+
+.videoFrame {
+	box-shadow:
+		var(--shadow-card),
+		0 0 80px -20px rgba(175, 71, 255, 0.25),
+		0 0 0 1px rgba(255, 255, 255, 0.06);
+	transform: rotateX(2deg);
+	transition: transform 0.6s var(--ease-out-expo);
+}
+
+.videoFrame:hover {
+	transform: rotateX(0deg);
+}
+
+/* macOS-style title bar */
+.videoBar {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+	padding: var(--space-xs) var(--space-xs);
+	background: rgba(255, 255, 255, 0.03);
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.videoDots {
+	display: flex;
+	gap: var(--space-3xs);
+}
+
+.videoDots span {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.videoDots span:first-child {
+	background: rgba(255, 91, 97, 0.7);
+}
+
+.videoDots span:nth-child(2) {
+	background: rgba(255, 189, 46, 0.7);
+}
+
+.videoDots span:nth-child(3) {
+	background: rgba(40, 205, 65, 0.7);
+}
+
+.videoTitle {
+	font-size: var(--text-xs);
+	font-weight: 500;
+	color: var(--text-dim);
+	letter-spacing: 0.02em;
+}
+
+.videoWrap {
+	position: relative;
+	width: 100%;
+	overflow: hidden;
+	background: #0a0a12;
+	line-height: 0;
+}
+
+.videoWrap :global(wistia-player) {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* ── Logo Strip (inside hero) ────────────────────────────────────────────── */
+
+/* Wrapper for scroll-timeline entrance. Starts hidden so the strip doesn't
+   flash before the pinned scroll animation reveals it. Positioned above the
+   videoShowcaseAnchor overlay (z-index: 3) so it's interactive. */
+.logoStripWrap {
+	grid-row: 3;
+	align-self: start;
+	margin-top: var(--space-xl);
+	position: relative;
+	z-index: 4;
+	width: 100%;
+	max-width: 100vw;
+	min-width: 0;
+	overflow: hidden;
+	pointer-events: auto;
+	opacity: 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+	.hero {
+		padding-top: var(--space-xl);
+		padding-bottom: var(--space-xl);
+	}
+
+	.actions {
+		flex-direction: column;
+		gap: var(--space-xs);
+	}
+
+	.videoShowcase {
+		max-width: 100%;
+	}
+
+	.videoFrame {
+		transform: none;
+	}
+}

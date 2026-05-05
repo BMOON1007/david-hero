@@ -1,0 +1,26 @@
+{
+	"name": "motion-page-hero-and-logo-physics",
+	"private": true,
+	"type": "module",
+	"description": "Standalone Vite sandbox containing Motion.page's Hero (vortex + entrance + pinned scrub) and LogoPhysics (WebGPU + cannon-es) sections, stacked into one scrollable page.",
+	"scripts": {
+		"dev": "vite --host",
+		"build": "vite build",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"@motion.page/sdk": "^1.1.1",
+		"cannon-es": "^0.20.0",
+		"react": "^19.2.5",
+		"react-dom": "^19.2.5",
+		"three": "^0.184.0"
+	},
+	"devDependencies": {
+		"@types/react": "^19.2.14",
+		"@types/react-dom": "^19.0.0",
+		"@types/three": "^0.184.0",
+		"@vitejs/plugin-react": "^4.5.2",
+		"typescript": "^5.6.3",
+		"vite": "^6.3.5"
+	}
+}

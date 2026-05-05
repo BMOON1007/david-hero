@@ -1,0 +1,178 @@
+/* ──────────────────────────────────────────────────────────────────────────────
+   LogoPhysics Section — 3D extruded logos with physics, scroll-driven via SDK
+   ────────────────────────────────────────────────────────────────────────────── */
+
+.section {
+	position: relative;
+	height: 100vh;
+	min-height: 0;
+	width: 100%;
+	overflow: hidden;
+	padding: 0;
+	background: linear-gradient(
+		to bottom,
+		var(--bg-body) 30%,
+		rgba(175, 71, 255, 0.1) 60%,
+		rgb(135 181 255 / 15%) 80%,
+		var(--bg-body) 100%
+	);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   Layout zones — invisible markers inside the design-system container that
+   define *aligned-state* anchor positions (cube formation center, header
+   center). Read at runtime via getBoundingClientRect() to drive the
+   formation's world-space offset and the header's translateX — so neither
+   is scaled, only positioned. Keeps the WebGPU rendering pixel-perfect and
+   the typography crisp at any viewport size.
+   ────────────────────────────────────────────────────────────────────────────── */
+
+.zones {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--space-2xl);
+	align-items: center;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.zoneCol {
+	position: relative;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.canvasZone {
+	width: 100%;
+	height: 70vh;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.headerZone {
+	width: 100%;
+	max-width: var(--max-width-narrow, 540px);
+	height: auto;
+	min-height: 50%;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   3D Canvas — always full-bleed. WebGPU's ResizeObserver handles resolution.
+   The formation appears in the layout's left zone via a world-space offset
+   computed from the .canvasZone bounding rect (see component).
+   ────────────────────────────────────────────────────────────────────────────── */
+
+.canvasWrap {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	margin-left: -50vw;
+	width: 100vw;
+	height: 100vh;
+	z-index: 1;
+}
+
+.canvasWrap canvas {
+	display: block;
+	width: 100vw !important;
+	height: 100vh !important;
+	max-width: none;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   Header overlay — two transform layers:
+     • .scrubLayer — scroll-driven translateX. Written every frame from
+       onUpdate, so NO CSS transition (would lag the scrub).
+     • .header    — spotlight-driven translateY. Set imperatively from the
+       scene's selection callback, smoothly animated via CSS transition.
+   Splitting them onto separate elements lets us transition the spotlight
+   without lagging the scrub.
+   ────────────────────────────────────────────────────────────────────────────── */
+
+.contentOverlay {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.scrubLayer {
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	transform: translateX(var(--content-x, 0px));
+	opacity: var(--content-opacity, 1);
+	will-change: transform, opacity;
+}
+
+.header {
+	text-align: center;
+	max-width: var(--max-width-narrow, 540px);
+	padding: 0 var(--space-m);
+	will-change: transform;
+	transform: translateY(var(--content-y, 0px));
+	transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.header.headerSpotlight {
+	text-align: center;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   Edge gradient fades — top + bottom. Sit above the canvas so cubes that
+   fly past the section edges get blended into the background instead of
+   hard-clipping at the section bounds. The header text sits at z-index 2,
+   so the fades (z-index 3) intentionally pass *over* it too — same as the
+   bottom fade always has.
+   ────────────────────────────────────────────────────────────────────────────── */
+
+.canvasFadeTop {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 140px;
+	background: linear-gradient(to bottom, var(--bg-body), transparent);
+	pointer-events: none;
+	z-index: 3;
+}
+
+.canvasFade {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 120px;
+	background: linear-gradient(to top, var(--bg-body), transparent);
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   Mobile — stack zones vertically (canvas top, header bottom)
+   ────────────────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+	.zones {
+		grid-template-columns: 1fr;
+		grid-template-rows: 1fr 1fr;
+		gap: var(--space-l);
+	}
+
+	.canvasZone {
+		height: 100%;
+	}
+
+	.headerZone {
+		min-height: 0;
+	}
+}

@@ -1,0 +1,170 @@
+/* ─── PinProgressBar — 3D flip back-face of the nav pill ─────────────────
+   Positioned to exactly overlay the nav pill. When a pin section is active,
+   the nav pill flips forward (rotateX 180°) revealing this progress bar on
+   the back face. Both faces use backface-visibility: hidden for a clean
+   card-flip effect.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.wrapper {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	/* Sit in the same layer as the nav (z-index 200). The pill itself is
+	   the flip container — both faces share z-index. */
+	z-index: 200;
+	display: flex;
+	justify-content: center;
+	padding: var(--space-s) var(--gutter);
+	pointer-events: none;
+
+	/* 3D context for the flip */
+	perspective: 800px;
+}
+
+.pill {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+	border-radius: var(--radius-pill);
+	padding: var(--space-3xs) var(--space-3xs) var(--space-3xs) var(--space-s);
+	pointer-events: auto;
+	overflow: hidden;
+	background: rgba(33, 35, 54, 0.71);
+
+	/* Back face of the flip — starts rotated and hidden.
+	   The shared flip controller animates rotateX between -180° and 0°
+	   via inline styles. Transition smooths the swap between bars. */
+	backface-visibility: hidden;
+	transform: rotateX(-180deg);
+	transform-origin: center center;
+	transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Glass overlay — tint + inset glow + edge depth (matches Nav pill) ─── */
+
+.glass {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	z-index: 0;
+
+	/* Glass tint */
+	background: rgba(255, 255, 255, 0.04);
+
+	/* Apple-style inset border glow */
+	box-shadow:
+		inset 0 0.5px 0 0 rgba(255, 255, 255, 0.18),
+		inset 0 -0.5px 0 0 rgba(0, 0, 0, 0.12),
+		inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+/* Edge depth — bright specular top, subtle shadow bottom */
+.glass::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, 0.10) 0%,
+		rgba(255, 255, 255, 0.02) 20%,
+		transparent 45%,
+		transparent 75%,
+		rgba(0, 0, 0, 0.05) 100%
+	);
+}
+
+/* ── Label text ──────────────────────────────────────────────────────────── */
+
+.label {
+	position: relative;
+	z-index: 1;
+	font-size: var(--text-s);
+	font-weight: 500;
+	color: var(--text-muted);
+	white-space: nowrap;
+	user-select: none;
+	letter-spacing: 0.01em;
+}
+
+/* ── Progress track ──────────────────────────────────────────────────────── */
+
+.track {
+	position: relative;
+	z-index: 1;
+	width: 120px;
+	height: 16px;
+	flex-shrink: 0;
+	overflow: hidden;
+}
+
+/* ── Control buttons ─────────────────────────────────────────────────────── */
+
+.controls {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: var(--space-3xs);
+}
+
+.btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-4xs);
+	padding: var(--space-3xs) var(--space-xs);
+	border: none;
+	border-radius: var(--radius-pill);
+	background: rgba(255, 255, 255, 0.08);
+	color: var(--text-body);
+	font-size: 0.75rem;
+	font-weight: 500;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.15s ease, color 0.15s ease;
+	line-height: 1;
+	letter-spacing: 0.01em;
+}
+
+.btn:hover {
+	background: rgba(255, 255, 255, 0.14);
+	color: var(--text-primary);
+}
+
+.btn svg {
+	flex-shrink: 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+	.pill {
+		gap: var(--space-3xs);
+		padding: var(--space-3xs) var(--space-3xs) var(--space-3xs) var(--space-xs);
+	}
+
+	.label {
+		font-size: 0.75rem;
+	}
+
+	.track {
+		width: 72px;
+	}
+}
+
+@media (max-width: 480px) {
+	.label {
+		/* Hide label on very small screens to save space */
+		display: none;
+	}
+
+	.track {
+		width: 56px;
+	}
+}
+
+/* prefers-reduced-motion is handled by the Motion SDK globally. */
