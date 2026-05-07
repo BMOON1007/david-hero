@@ -8,8 +8,14 @@
 			name="description"
 			content="Standalone sandbox for the Motion.page Hero (WebGPU vortex + Motion SDK pinned scrub) and LogoPhysics (cannon-es + three.js) sections."
 		/>
-		<script type="module" crossorigin src="/assets/index-Bg29WzC-.js"></script>
-		<link rel="stylesheet" crossorigin href="/assets/index-pRYyUBh1.css">
+		<!-- Ammo.js (Bullet, WebAssembly). Loads `window.Ammo` as a function.
+		     Used by MotionBackground.tsx to drive the Motion-letter soft-body
+		     balloons (one balloon + rope per glyph). Mirrors the loader the
+		     original threejs-balloon demo uses, so we get the exact same
+		     pressure / rope behaviour as the reference scene. -->
+		<script src="https://cdn.jsdelivr.net/gh/kripken/ammo.js@master/builds/ammo.js"></script>
+		<script type="module" crossorigin src="/assets/index-HLpFRyqF.js"></script>
+		<link rel="stylesheet" crossorigin href="/assets/index-V7XldiHb.css">
 	</head>
 	<body>
 		<div id="root"></div>

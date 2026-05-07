@@ -8,6 +8,15 @@
 			name="description"
 			content="Standalone sandbox for the Motion.page Hero (WebGPU vortex + Motion SDK pinned scrub) and LogoPhysics (cannon-es + three.js) sections."
 		/>
+		<!-- Ammo.js (Bullet, WebAssembly). Loads `window.Ammo` as a factory
+		     `() => Promise<AmmoNS>`. Served from `/public/ammo/` because the
+		     CDN's plain-JS build of @master had broken `CreateFromTriMesh`
+		     bindings (`b._free is not a function` at runtime). The WASM build
+		     that ships with `three/examples/jsm/libs/ammo.wasm.js` exposes
+		     `_free` properly and is what three.js's own SoftBody examples use,
+		     so we copy it in and serve it locally. The accompanying
+		     `ammo.wasm.wasm` lives next to it (auto-fetched by the loader). -->
+		<script src="/ammo/ammo.wasm.js"></script>
 	</head>
 	<body>
 		<div id="root"></div>
